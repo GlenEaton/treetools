@@ -5,7 +5,7 @@
 // Author: Thomas Lowe
 #include <raylib/raycloud.h>
 #include <raylib/rayparse.h>
-#include <raylib/raylaslib/raylasrenderer.h>
+#include <raylib/rayrenderer.h>
 #include "treelib/treepruner.h"
 #include "treelib/treeutils.h"
 

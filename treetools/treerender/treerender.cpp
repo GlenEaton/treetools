@@ -7,7 +7,7 @@
 #include <raylib/raycloud.h>
 #include <raylib/rayforeststructure.h>
 #include <raylib/rayparse.h>
-#include <raylib/raylaslib/raylasrenderer.h>
+#include <raylib/rayrenderer.h>
 #include <raylib/raytreegen.h>
 #include <cstdlib>
 #include <iostream>
