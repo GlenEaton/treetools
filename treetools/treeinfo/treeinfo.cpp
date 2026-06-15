@@ -57,12 +57,16 @@ struct Metrics
 {
   struct Stats
   {
-    Stats() : total(0.0), min(std::numeric_limits<double>::max()), max(std::numeric_limits<double>::lowest()) {}
+    Stats()
+      : total(0.0)
+      , min(std::numeric_limits<double>::max())
+      , max(std::numeric_limits<double>::lowest())
+    {}
     void update(double value)
     {
       total += value;
       min = std::min(min, value);
-      max = std::max(max, value);      
+      max = std::max(max, value);
     }
     double total;
     double min;
@@ -96,7 +100,7 @@ struct Metrics
   }
 };
 
-void printAttributes(const ray::ForestStructure &forest, std::vector<std::string> &tree_att, int num_tree_attributes, 
+void printAttributes(const ray::ForestStructure &forest, std::vector<std::string> &tree_att, int num_tree_attributes,
                      std::vector<std::string> &att, int num_attributes)
 {
   if (num_tree_attributes > 0)
@@ -171,7 +175,8 @@ int main(int argc, char *argv[])
   ray::OptionalFlagArgument branch_data("branch_data", 'b');
   ray::OptionalKeyValueArgument layer_option("layer_height", 'l', &layer_height);
   ray::OptionalKeyValueArgument crop_length_option("crop_length", 'c', &crop_length);
-  const bool parsed = ray::parseCommandLine(argc, argv, { &forest_file }, { &layer_option, &branch_data, &crop_length_option });
+  const bool parsed =
+    ray::parseCommandLine(argc, argv, { &forest_file }, { &layer_option, &branch_data, &crop_length_option });
   if (!parsed)
   {
     usage();
@@ -199,26 +204,27 @@ int main(int argc, char *argv[])
     double max_height = 0.0;
     for (auto &tree : forest.trees)
     {
-      for (auto &segment: tree.segments())
+      for (auto &segment : tree.segments())
       {
         max_height = std::max(max_height, segment.tip[2] - tree.segments()[0].tip[2]);
       }
     }
     int num_layers = (int)std::ceil(max_height / layer_height.value());
     std::cout << "Wood volume by " << layer_height.value() << " m layer from ground:" << std::endl;
-    for (int i = 0; i<num_layers; i++)
+    for (int i = 0; i < num_layers; i++)
     {
       double min_z = (double)i * layer_height.value();
-      double max_z = (double)(i+1) * layer_height.value();
+      double max_z = (double)(i + 1) * layer_height.value();
       double layer_volume = 0.0;
       for (auto &tree : forest.trees)
       {
-        for (auto &segment: tree.segments())
-        {     
+        for (auto &segment : tree.segments())
+        {
           double minz = min_z + tree.segments()[0].tip[2];
           double maxz = max_z + tree.segments()[0].tip[2];
-          // now crop the cylinder to this range.... 
-          double cylinder_volume = ray::kPi * segment.radius * segment.radius * (segment.tip - tree.segments()[segment.parent_id].tip).norm();
+          // now crop the cylinder to this range....
+          double cylinder_volume =
+            ray::kPi * segment.radius * segment.radius * (segment.tip - tree.segments()[segment.parent_id].tip).norm();
           double top = segment.tip[2];
           double bottom = tree.segments()[segment.parent_id].tip[2];
           if (top < bottom)
@@ -230,18 +236,17 @@ int main(int argc, char *argv[])
             if (top < minz || top > maxz)
               cylinder_volume = 0.0;
           }
-          else 
+          else
           {
             cylinder_volume *= std::max(0.0, std::min(top, maxz) - std::max(bottom, minz)) / (top - bottom);
           }
           layer_volume += cylinder_volume;
         }
-      } 
+      }
       std::cout << "Layer " << i << ": " << layer_volume << " m^3" << std::endl;
     }
     std::cout << std::endl;
   }
-
 
 
   const int num_tree_attributes = static_cast<int>(forest.trees[0].treeAttributeNames().size());
@@ -266,8 +271,8 @@ int main(int argc, char *argv[])
   }
 
   const int num_attributes = static_cast<int>(forest.trees[0].attributeNames().size());
-  std::vector<std::string> new_attributes = { "volume",    "diameter", "length", "strength", "min_strength",
-                                                    "dominance", "angle",    "children" };
+  std::vector<std::string> new_attributes = { "volume",       "diameter",  "length", "strength",
+                                              "min_strength", "dominance", "angle",  "children" };
   if (branch_data.isSet())
   {
     new_attributes.push_back("branch");
@@ -381,7 +386,7 @@ int main(int argc, char *argv[])
         const Eigen::Vector3d trunk_dir = is_branch_point ? settled_dir(largest_child) : Eigen::Vector3d(0, 0, 0);
         for (const auto &child : children[i])
         {
-          Eigen::Vector4i data(child, id[1], id[2], id[3]+1); // seg id, branch order, branch, pos on branch
+          Eigen::Vector4i data(child, id[1], id[2], id[3] + 1);  // seg id, branch order, branch, pos on branch
           if (child == largest_child)
           {
             tree.segments()[i].attributes[extension_id] = data[0];
@@ -419,7 +424,7 @@ int main(int argc, char *argv[])
     }
     std::vector<double> branch_lengths;
     tree::getBranchLengths(tree, children, branch_lengths, prune_length);
-    for (size_t j = 0; j<branch_lengths.size(); j++)
+    for (size_t j = 0; j < branch_lengths.size(); j++)
     {
       tree.segments()[j].attributes[length_id] = branch_lengths[j];
     }
@@ -427,8 +432,9 @@ int main(int argc, char *argv[])
     double tree_angle = 0.0;
     double total_weight = 0.0;
     std::vector<double> branch_angles, branch_dominances, branch_children;
-    tree::getBifurcationProperties(tree, children, branch_angles, branch_dominances, branch_children, tree_dominance, tree_angle, total_weight);    
-    for (size_t j = 0; j<branch_lengths.size(); j++)
+    tree::getBifurcationProperties(tree, children, branch_angles, branch_dominances, branch_children, tree_dominance,
+                                   tree_angle, total_weight);
+    for (size_t j = 0; j < branch_lengths.size(); j++)
     {
       tree.segments()[j].attributes[angle_id] = branch_angles[j];
       tree.segments()[j].attributes[dominance_id] = branch_dominances[j];
@@ -445,13 +451,13 @@ int main(int argc, char *argv[])
     metrics.DBH.update(tree.treeAttributes()[DBH_id]);
 
     std::vector<double> lengths;
-    for (size_t j = 0; j<children.size(); j++)
+    for (size_t j = 0; j < children.size(); j++)
     {
       auto &seg = tree.segments()[j];
       int par = seg.parent_id;
-      if (par == -1 || children[par].size() > 1) 
+      if (par == -1 || children[par].size() > 1)
       {
-        lengths.push_back(seg.attributes[length_id]); // is the length even being set on this exact segment??
+        lengths.push_back(seg.attributes[length_id]);  // is the length even being set on this exact segment??
       }
     }
     const int min_branch_count = 6;  // can't do any reasonable stats with fewer than this number of branches
@@ -490,7 +496,8 @@ int main(int argc, char *argv[])
       branch.attributes[diameter_id] = 2.0 * branch.radius;
       tree_diameter = std::max(tree_diameter, branch.attributes[diameter_id]);
       tree_volume += volume;
-      const double denom = std::max(std::numeric_limits<double>::min(), branch.attributes[length_id]);  // avoid a divide by 0
+      const double denom =
+        std::max(std::numeric_limits<double>::min(), branch.attributes[length_id]);  // avoid a divide by 0
       branch.attributes[strength_id] = std::pow(branch.attributes[diameter_id], 3.0 / 4.0) / denom;
     }
     // update whole-tree and tree root attributes
@@ -505,8 +512,9 @@ int main(int argc, char *argv[])
     tree.treeAttributes()[crown_radius_id] = crown_radius;
     metrics.height.update(tree_height);
     tree_lengths.push_back(tree.segments()[0].attributes[length_id]);
-    tree.segments()[0].attributes[strength_id] = std::pow(tree_diameter, 3.0 / 4.0) 
-      / std::max(std::numeric_limits<double>::min(), tree.segments()[0].attributes[length_id]);
+    tree.segments()[0].attributes[strength_id] =
+      std::pow(tree_diameter, 3.0 / 4.0) /
+      std::max(std::numeric_limits<double>::min(), tree.segments()[0].attributes[length_id]);
     metrics.strength.update(tree.segments()[0].attributes[strength_id]);
 
     // alright, now we get the minimum strength from root to tip
